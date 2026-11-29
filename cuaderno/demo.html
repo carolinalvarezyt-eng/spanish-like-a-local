@@ -1797,7 +1797,7 @@ function vNotebookTab(){ if(S.nbx==='ex'){ const f=document.createDocumentFragme
 // Carolina's free times come from Cal.com (notebook/slots, refreshed by Claude). Tap a time, then confirm on Cal.com.
 function slotList(){ const s=S.slots; if(!s||!s.days) return []; const off=s.offset||'-05:00', min=Date.now()+2*36e5, out=[];
   Object.keys(s.days).sort().forEach(d=>(s.days[d]||[]).forEach(h=>{ const at=new Date(d+'T'+h+':00'+off); if(!isNaN(at)&&at.getTime()>min) out.push(at); })); return out; }
-function calSlotUrl(at){ const p=S.profile||{}, iso=at.toISOString(), q=new URLSearchParams({date:ymd(at),month:ymd(at).slice(0,7),slot:iso,name:p.name||firstName(),duration:String(p.duration||(S.slots&&S.slots.duration)||60)}); if(p.email) q.set('email',p.email); return CAL+'?'+q.toString(); }
+function calSlotUrl(at){ const p=S.profile||{}, iso=at.toISOString(), q=new URLSearchParams({date:ymd(at),month:ymd(at).slice(0,7),slot:iso,name:p.name||firstName(),duration:String(p.duration||45)}); if(p.email) q.set('email',p.email); return CAL+'?'+q.toString(); }
 function slotPicker(compact){
   const all=slotList(), box=el('div','slots'+(compact?' compact':''));
   if(!all.length) return null;
@@ -1823,9 +1823,9 @@ function vBook(){
   const bkl=link('Back to Today','#today','back'); bkl.removeAttribute('target'); f.append(bkl);
   add(f, el('p','mono','Book a class'));
   const t=el('h1','title'); t.append('Pick the time for ',el('em',null,'your next class')); f.append(t);
-  f.append(el('p','lead','Choose 45 or 60 minutes, the length of your plan. You get the Google Meet link by email right away.'));
+  f.append(el('p','lead','Your class is 45 minutes on Google Meet. Pick a day and a time: you get the Meet link by email right away.'));
   if(!CAL){ const c=el('div','card bookcard'); add(c, el('h2',null,'Booking opens when your plan is active'), el('p','hint','Carolina turns on your calendar as soon as your payment is in. Questions? Write to her on WhatsApp.'), link('Message Carolina on WhatsApp',waLink('Hola Carolina! I would like to book my classes.'),'btn')); f.append(c); return f; }
-  const q=new URLSearchParams({embed:'true',layout:'month_view',theme:'light',name:p.name||firstName()}); const em=p.email||(S.stu&&S.stu.email); if(em) q.set('email',em);
+  const q=new URLSearchParams({embed:'true',layout:'month_view',theme:'light',name:p.name||firstName()}); const em=p.email||(S.stu&&S.stu.email); if(em) q.set('email',em); q.set('duration',String(p.duration||45));
   q.delete('embed'); const full=CAL+'?'+q.toString();
   const sp=slotPicker(false); if(sp){ const c=el('div','card'); c.style.marginTop='18px'; add(c, el('h2',null,'Carolina’s free times'), sp); f.append(c);
     const r=el('p','hint'); r.style.marginTop='12px'; r.append('Prefer the full calendar? ', link('Open Cal.com',full,'back')); f.append(r); return f; }
